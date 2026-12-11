@@ -33,11 +33,54 @@ jobs:
           sed -i 's|<ApplicationTitle>.*</ApplicationTitle>|<ApplicationTitle>AI Liquid Calendar</ApplicationTitle>|g' BuildApp/LiquidCalendarAI.csproj
           sed -i 's|<ApplicationId>.*</ApplicationId>|<ApplicationId>com.lephucan.liquidcalendar</ApplicationId>|g' BuildApp/LiquidCalendarAI.csproj
 
-          # Bổ sung khai báo xmlns:x cho 4 file XAML mẫu của .NET 10
-          sed -i 's|<Application |<Application xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" |g' BuildApp/App.xaml
-          sed -i 's|<Shell |<Shell xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" |g' BuildApp/AppShell.xaml
-          sed -i 's|<ResourceDictionary>|<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">|g' BuildApp/Resources/Styles/Colors.xaml
-          sed -i 's|<ResourceDictionary>|<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">|g' BuildApp/Resources/Styles/Styles.xaml
+          # Ghi đè 4 file XAML mẫu với đầy đủ khai báo xmlns:x
+          cat << 'EOF' > BuildApp/App.xaml
+          <?xml version="1.0" encoding="UTF-8" ?>
+          <Application xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                       x:Class="LiquidCalendarAI.App">
+              <Application.Resources>
+                  <ResourceDictionary>
+                      <ResourceDictionary.MergedDictionaries>
+                          <ResourceDictionary Source="Resources/Styles/Colors.xaml" />
+                          <ResourceDictionary Source="Resources/Styles/Styles.xaml" />
+                      </ResourceDictionary.MergedDictionaries>
+                  </ResourceDictionary>
+              </Application.Resources>
+          </Application>
+          EOF
+
+          cat << 'EOF' > BuildApp/AppShell.xaml
+          <?xml version="1.0" encoding="UTF-8" ?>
+          <Shell xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                 xmlns:local="clr-namespace:LiquidCalendarAI"
+                 x:Class="LiquidCalendarAI.AppShell"
+                 Shell.FlyoutBehavior="Disabled"
+                 Title="AI Liquid Calendar">
+              <ShellContent Title="Home" ContentTemplate="{DataTemplate local:MainPage}" Route="MainPage" />
+          </Shell>
+          EOF
+
+          cat << 'EOF' > BuildApp/Resources/Styles/Colors.xaml
+          <?xml version="1.0" encoding="UTF-8" ?>
+          <ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+              <Color x:Key="Primary">#4470FF</Color>
+              <Color x:Key="White">#FFFFFF</Color>
+              <Color x:Key="Black">#000000</Color>
+          </ResourceDictionary>
+          EOF
+
+          cat << 'EOF' > BuildApp/Resources/Styles/Styles.xaml
+          <?xml version="1.0" encoding="UTF-8" ?>
+          <ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+              <Style TargetType="Page" ApplyToDerivedTypes="True">
+                  <Setter Property="BackgroundColor" Value="#0D1117" />
+              </Style>
+          </ResourceDictionary>
+          EOF
 
           # Nạp các file code chức năng của bạn vào dự án
           mkdir -p BuildApp/Models BuildApp/Services BuildApp/Platforms/Android
