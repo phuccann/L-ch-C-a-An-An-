@@ -13,25 +13,39 @@ jobs:
       - name: Checkout mã nguồn
         uses: actions/checkout@v4
 
-      - name: Cài đặt Java 17 (Yêu cầu của Android SDK)
-        uses: actions/setup-java@v4
+      - name: Cài đặt Java 21
+        uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
-          java-version: '17'
+          java-version: '21'
 
-      - name: Cài đặt .NET 8 SDK
+      - name: Cài đặt .NET 10 SDK
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '8.0.x'
+          dotnet-version: '10.0.x'
 
       - name: Cài đặt Workload MAUI Android
         run: dotnet workload install maui-android
 
+      - name: Bổ sung file khung MAUI mặc định nếu repo chưa có
+        run: |
+          if [ ! -f "MauiProgram.cs" ]; then
+            dotnet new maui -n TempMaui --force
+            cp TempMaui/MauiProgram.cs .
+            cp TempMaui/App.xaml .
+            cp TempMaui/App.xaml.cs .
+            mkdir -p Platforms/Android
+            cp -n TempMaui/Platforms/Android/* Platforms/Android/
+            sed -i 's/namespace TempMaui/namespace LiquidCalendarAI/g' MauiProgram.cs App.xaml.cs Platforms/Android/*.cs
+            sed -i 's/x:Class="TempMaui/x:Class="LiquidCalendarAI/g' App.xaml
+            rm -rf TempMaui
+          fi
+
       - name: Biên dịch & Xuất file APK
-        run: dotnet publish -f net8.0-android -c Release -p:AndroidPackageFormat=apk
+        run: dotnet publish LiquidCalendarAI.csproj -f net10.0-android -c Release -p:AndroidPackageFormat=apk
 
       - name: Đóng gói file APK để tải về
         uses: actions/upload-artifact@v4
         with:
           name: AI-Liquid-Calendar-APK
-          path: bin/Release/net8.0-android/publish/*-Signed.apk
+          path: bin/Release/net10.0-android/publish/*-Signed.apk
