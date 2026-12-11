@@ -40,8 +40,21 @@ jobs:
             sed -i 's/x:Class="TempMaui/x:Class="LiquidCalendarAI/g' App.xaml
             rm -rf TempMaui
           fi
-
-      - name: Biên dịch & Xuất file APK
+     - name: Bổ sung file khung MAUI mặc định nếu repo chưa có
+        run: |
+          if [ ! -f "MauiProgram.cs" ]; then
+            dotnet new maui -n TempMaui --force
+            cp TempMaui/MauiProgram.cs .
+            cp TempMaui/App.xaml .
+            cp TempMaui/App.xaml.cs .
+            cp -rn TempMaui/Resources .
+            mkdir -p Platforms/Android
+            cp -rn TempMaui/Platforms/Android/* Platforms/Android/
+            sed -i 's/namespace TempMaui/namespace LiquidCalendarAI/g' MauiProgram.cs App.xaml.cs Platforms/Android/*.cs
+            sed -i 's/x:Class="TempMaui/x:Class="LiquidCalendarAI/g' App.xaml
+            rm -rf TempMaui
+          fi
+      
         run: dotnet publish LiquidCalendarAI.csproj -f net10.0-android -c Release -p:AndroidPackageFormat=apk
 
       - name: Đóng gói file APK để tải về
