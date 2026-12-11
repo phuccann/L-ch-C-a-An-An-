@@ -1,0 +1,37 @@
+name: Build Android APK (.NET MAUI)
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout mã nguồn
+        uses: actions/checkout@v4
+
+      - name: Cài đặt Java 17 (Yêu cầu của Android SDK)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Cài đặt .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Cài đặt Workload MAUI Android
+        run: dotnet workload install maui-android
+
+      - name: Biên dịch & Xuất file APK
+        run: dotnet publish -f net8.0-android -c Release -p:AndroidPackageFormat=apk
+
+      - name: Đóng gói file APK để tải về
+        uses: actions/upload-artifact@v4
+        with:
+          name: AI-Liquid-Calendar-APK
+          path: bin/Release/net8.0-android/publish/*-Signed.apk
