@@ -45,8 +45,11 @@ jobs:
           [ -f "Platforms/Android/SamsungClockSyncService.cs" ] && cp -f Platforms/Android/SamsungClockSyncService.cs BuildApp/Platforms/Android/ || true
           [ -f "SamsungClockSyncService.cs" ] && cp -f SamsungClockSyncService.cs BuildApp/Platforms/Android/ || true
 
+      - name: Khôi phục gói NuGet cho Android
+        run: dotnet restore BuildApp/LiquidCalendarAI.csproj -p:TargetFrameworks=net10.0-android
+
       - name: Biên dịch & Xuất file APK
-        run: dotnet publish BuildApp/LiquidCalendarAI.csproj -f net10.0-android -c Release -p:AndroidPackageFormat=apk -p:AcceptAndroidSDKLicenses=true
+        run: dotnet publish BuildApp/LiquidCalendarAI.csproj -f net10.0-android -c Release --no-restore -p:TargetFrameworks=net10.0-android -p:AndroidPackageFormat=apk -p:AcceptAndroidSDKLicenses=true
 
       - name: Đóng gói file APK để tải về
         uses: actions/upload-artifact@v4
