@@ -33,6 +33,13 @@ jobs:
           sed -i 's|<ApplicationTitle>.*</ApplicationTitle>|<ApplicationTitle>AI Liquid Calendar</ApplicationTitle>|g' BuildApp/LiquidCalendarAI.csproj
           sed -i 's|<ApplicationId>.*</ApplicationId>|<ApplicationId>com.lephucan.liquidcalendar</ApplicationId>|g' BuildApp/LiquidCalendarAI.csproj
 
+          # Bổ sung khai báo xmlns:x cho 4 file XAML mẫu của .NET 10
+          sed -i 's|<Application |<Application xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" |g' BuildApp/App.xaml
+          sed -i 's|<Shell |<Shell xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" |g' BuildApp/AppShell.xaml
+          sed -i 's|<ResourceDictionary>|<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">|g' BuildApp/Resources/Styles/Colors.xaml
+          sed -i 's|<ResourceDictionary>|<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">|g' BuildApp/Resources/Styles/Styles.xaml
+
+          # Nạp các file code chức năng của bạn vào dự án
           mkdir -p BuildApp/Models BuildApp/Services BuildApp/Platforms/Android
           [ -d "Models" ] && cp -rf Models/* BuildApp/Models/ || true
           [ -f "TimetableEntry.cs" ] && cp -f TimetableEntry.cs BuildApp/Models/ || true
