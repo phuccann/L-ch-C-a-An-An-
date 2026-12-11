@@ -1,0 +1,51 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="LiquidCalendarAI.MainPage"
+             BackgroundColor="#0D1117">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="18" Spacing="16">
+            <!-- Thẻ kính mờ Liquid Glass Header -->
+            <Border Stroke="#55FFFFFF" StrokeThickness="1" BackgroundColor="#22FFFFFF" Padding="18">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="22" />
+                </Border.StrokeShape>
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="AI Timetable &amp; Alarm Sync" FontSize="22" FontAttributes="Bold" TextColor="White" />
+                    <Entry x:Name="ApiKeyEntry" IsPassword="True" Placeholder="Dán Gemini API Key tại đây..."
+                           PlaceholderColor="#88FFFFFF" TextColor="White" BackgroundColor="#15FFFFFF" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Thẻ nhập thời khóa biểu & chọn mức báo trước -->
+            <Border Stroke="#55FFFFFF" StrokeThickness="1" BackgroundColor="#22FFFFFF" Padding="18">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="22" />
+                </Border.StrokeShape>
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Thời gian báo thức trước giờ học:" TextColor="#CCFFFFFF" FontSize="14" />
+                    <Picker x:Name="OffsetPicker" TextColor="White" BackgroundColor="#25FFFFFF" SelectedIndex="1">
+                        <Picker.ItemsSource>
+                            <x:Array Type="{x:Type x:String}">
+                                <x:String>Trước 30 phút</x:String>
+                                <x:String>Trước 1 tiếng (60 phút)</x:String>
+                                <x:String>Trước 1 tiếng 30 phút (90 phút)</x:String>
+                                <x:String>Trước 2 tiếng (120 phút)</x:String>
+                            </x:Array>
+                        </Picker.ItemsSource>
+                    </Picker>
+
+                    <Editor x:Name="ScheduleEditor" HeightRequest="150"
+                            Placeholder="Dán thời khóa biểu vào đây (VD: Thứ 2 7h00 Cấu trúc dữ liệu; Thứ 4 13h00 Hệ điều hành)..."
+                            PlaceholderColor="#88FFFFFF" TextColor="White" BackgroundColor="#15FFFFFF" />
+
+                    <Button x:Name="SyncButton" Text="Phân tích AI &amp; Cài báo thức Samsung"
+                            Clicked="OnSyncClicked" BackgroundColor="#4470FF" TextColor="White"
+                            FontAttributes="Bold" CornerRadius="14" HeightRequest="48" />
+
+                    <Label x:Name="StatusLabel" TextColor="#7EE787" FontSize="13" />
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
