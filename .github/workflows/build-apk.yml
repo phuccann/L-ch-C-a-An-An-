@@ -27,24 +27,29 @@ jobs:
       - name: Cài đặt Workload MAUI Android
         run: dotnet workload install maui-android
 
-      - name: Tạo đủ bộ khung MAUI chuẩn (giữ nguyên code của bạn)
+      - name: Tạo dự án MAUI chuẩn và nạp code chức năng
         run: |
-          dotnet new maui -n LiquidCalendarAI -o TempMaui --force
-          cp -rn TempMaui/MauiProgram.cs .
-          cp -rn TempMaui/App.xaml .
-          cp -rn TempMaui/App.xaml.cs .
-          cp -rn TempMaui/AppShell.xaml .
-          cp -rn TempMaui/AppShell.xaml.cs .
-          cp -rn TempMaui/Resources .
-          mkdir -p Platforms/Android
-          cp -rn TempMaui/Platforms/Android/* Platforms/Android/
-          rm -rf TempMaui
+          dotnet new maui -n LiquidCalendarAI -o BuildApp --force
+          sed -i 's|<ApplicationTitle>.*</ApplicationTitle>|<ApplicationTitle>AI Liquid Calendar</ApplicationTitle>|g' BuildApp/LiquidCalendarAI.csproj
+          sed -i 's|<ApplicationId>.*</ApplicationId>|<ApplicationId>com.lephucan.liquidcalendar</ApplicationId>|g' BuildApp/LiquidCalendarAI.csproj
+
+          mkdir -p BuildApp/Models BuildApp/Services BuildApp/Platforms/Android
+          [ -d "Models" ] && cp -rf Models/* BuildApp/Models/ || true
+          [ -f "TimetableEntry.cs" ] && cp -f TimetableEntry.cs BuildApp/Models/ || true
+          [ -d "Services" ] && cp -rf Services/* BuildApp/Services/ || true
+          [ -f "GeminiTimetableService.cs" ] && cp -f GeminiTimetableService.cs BuildApp/Services/ || true
+          [ -f "MainPage.xaml" ] && cp -f MainPage.xaml BuildApp/ || true
+          [ -f "MainPage.xaml.cs" ] && cp -f MainPage.xaml.cs BuildApp/ || true
+          [ -f "Platforms/Android/AndroidManifest.xml" ] && cp -f Platforms/Android/AndroidManifest.xml BuildApp/Platforms/Android/ || true
+          [ -f "AndroidManifest.xml" ] && cp -f AndroidManifest.xml BuildApp/Platforms/Android/ || true
+          [ -f "Platforms/Android/SamsungClockSyncService.cs" ] && cp -f Platforms/Android/SamsungClockSyncService.cs BuildApp/Platforms/Android/ || true
+          [ -f "SamsungClockSyncService.cs" ] && cp -f SamsungClockSyncService.cs BuildApp/Platforms/Android/ || true
 
       - name: Biên dịch & Xuất file APK
-        run: dotnet publish LiquidCalendarAI.csproj -f net10.0-android -c Release -p:AndroidPackageFormat=apk -p:AcceptAndroidSDKLicenses=true
+        run: dotnet publish BuildApp/LiquidCalendarAI.csproj -f net10.0-android -c Release -p:AndroidPackageFormat=apk -p:AcceptAndroidSDKLicenses=true
 
       - name: Đóng gói file APK để tải về
         uses: actions/upload-artifact@v4
         with:
           name: AI-Liquid-Calendar-APK
-          path: bin/Release/net10.0-android/publish/*-Signed.apk
+          path: BuildApp/bin/Release/net10.0-android/publish/*-Signed.apk
